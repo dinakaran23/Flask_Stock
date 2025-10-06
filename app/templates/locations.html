@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Locations - Inventory Management{% endblock %}
+
+{% block content %}
+<h2>Locations</h2>
+
+{% if edit_location %}
+<div class="card mb-4">
+    <div class="card-header">Edit Location</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('locations.edit_location', location_id=edit_location.location_id) }}">
+            <div class="mb-3">
+                <label class="form-label">Location ID</label>
+                <input type="text" class="form-control" value="{{ edit_location.location_id }}" disabled>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Name</label>
+                <input type="text" class="form-control" name="name" value="{{ edit_location.name }}" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Update Location</button>
+            <a href="{{ url_for('locations.list_locations') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% elif show_form %}
+<div class="card mb-4">
+    <div class="card-header">Add New Location</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('locations.add_location') }}">
+            <div class="mb-3">
+                <label class="form-label">Location ID</label>
+                <input type="text" class="form-control" name="location_id" placeholder="e.g., WH01" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Name</label>
+                <input type="text" class="form-control" name="name" placeholder="e.g., Main Warehouse" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Location</button>
+            <a href="{{ url_for('locations.list_locations') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="mb-3">
+    <a href="{{ url_for('locations.add_location') }}" class="btn btn-success">Add New Location</a>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">Location List</div>
+    <div class="card-body">
+        {% if locations %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Location ID</th>
+                    <th>Name</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for location in locations %}
+                <tr>
+                    <td>{{ location.location_id }}</td>
+                    <td>{{ location.name }}</td>
+                    <td>
+                        <a href="{{ url_for('locations.edit_location', location_id=location.location_id) }}" class="btn btn-sm btn-primary">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No locations found. Add your first location above.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

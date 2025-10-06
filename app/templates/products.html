@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Products - Inventory Management{% endblock %}
+
+{% block content %}
+<h2>Products</h2>
+
+{% if edit_product %}
+<div class="card mb-4">
+    <div class="card-header">Edit Product</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('products.edit_product', product_id=edit_product.product_id) }}">
+            <div class="mb-3">
+                <label class="form-label">Product ID</label>
+                <input type="text" class="form-control" value="{{ edit_product.product_id }}" disabled>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Name</label>
+                <input type="text" class="form-control" name="name" value="{{ edit_product.name }}" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Update Product</button>
+            <a href="{{ url_for('products.list_products') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% elif show_form %}
+<div class="card mb-4">
+    <div class="card-header">Add New Product</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('products.add_product') }}">
+            <div class="mb-3">
+                <label class="form-label">Product ID</label>
+                <input type="text" class="form-control" name="product_id" placeholder="e.g., PROD001" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Name</label>
+                <input type="text" class="form-control" name="name" placeholder="e.g., Laptop" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Product</button>
+            <a href="{{ url_for('products.list_products') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="mb-3">
+    <a href="{{ url_for('products.add_product') }}" class="btn btn-success">Add New Product</a>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">Product List</div>
+    <div class="card-body">
+        {% if products %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Name</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>{{ product.product_id }}</td>
+                    <td>{{ product.name }}</td>
+                    <td>
+                        <a href="{{ url_for('products.edit_product', product_id=product.product_id) }}" class="btn btn-sm btn-primary">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No products found. Add your first product above.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

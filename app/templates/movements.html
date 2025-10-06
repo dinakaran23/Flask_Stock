@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Product Movements - Inventory Management{% endblock %}
+
+{% block content %}
+<h2>Product Movements</h2>
+
+{% if show_form %}
+<div class="card mb-4">
+    <div class="card-header">Add New Movement</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('movements.add_movement') }}">
+            <div class="mb-3">
+                <label class="form-label">Movement ID</label>
+                <input type="text" class="form-control" name="movement_id" placeholder="e.g., MOV001" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Product</label>
+                <select class="form-select" name="product_id" required>
+                    <option value="">Select a product...</option>
+                    {% for product in products %}
+                    <option value="{{ product.product_id }}">{{ product.product_id }} - {{ product.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">From Location (leave blank for stock in)</label>
+                <select class="form-select" name="from_location">
+                    <option value="">None (Stock In)</option>
+                    {% for location in locations %}
+                    <option value="{{ location.location_id }}">{{ location.location_id }} - {{ location.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">To Location (leave blank for stock out)</label>
+                <select class="form-select" name="to_location">
+                    <option value="">None (Stock Out)</option>
+                    {% for location in locations %}
+                    <option value="{{ location.location_id }}">{{ location.location_id }} - {{ location.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Quantity</label>
+                <input type="number" class="form-control" name="qty" min="1" placeholder="e.g., 10" required>
+            </div>
+            <div class="alert alert-info">
+                <strong>Note:</strong> Leave "From Location" blank to move stock INTO the "To Location". 
+                Leave "To Location" blank to move stock OUT OF the "From Location".
+            </div>
+            <button type="submit" class="btn btn-primary">Add Movement</button>
+            <a href="{{ url_for('movements.list_movements') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="mb-3">
+    <a href="{{ url_for('movements.add_movement') }}" class="btn btn-success">Add New Movement</a>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">Movement History</div>
+    <div class="card-body">
+        {% if movements %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Movement ID</th>
+                    <th>Timestamp</th>
+                    <th>Product</th>
+                    <th>From Location</th>
+                    <th>To Location</th>
+                    <th>Quantity</th>
+                    <th>Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for movement in movements %}
+                <tr>
+                    <td>{{ movement.movement_id }}</td>
+                    <td>{{ movement.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    <td>{{ movement.product.product_id }} - {{ movement.product.name }}</td>
+                    <td>
+                        {% if movement.from_location %}
+                            {{ movement.from_location }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if movement.to_location %}
+                            {{ movement.to_location }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ movement.qty }}</td>
+                    <td>
+                        {% if not movement.from_location %}
+                            <span class="badge bg-success">Stock In</span>
+                        {% elif not movement.to_location %}
+                            <span class="badge bg-danger">Stock Out</span>
+                        {% else %}
+                            <span class="badge bg-info">Transfer</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No movements recorded. Add your first movement above.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
